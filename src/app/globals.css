@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --cv-bg-linen: #F7F5F0;
+    --cv-bg-pure: #FFFFFF;
+    --cv-bg-forest: #111C16;
+    --cv-bg-peat: #171513;
+    --cv-botanical: #1F6E3A;
+    --cv-emerald: #1E4D3B;
+    --cv-amber: #B87A14;
+    --cv-terracotta: #9E3B24;
+    --cv-deepblue: #163A52;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #F7F5F0;
+    color: #111C16;
+  }
+
+  body {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  /* Acessibilidade WCAG AA: foco visível nítido */
+  :focus-visible {
+    outline: 2px solid #1F6E3A;
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .perspective-1000 {
+    perspective: 1200px;
+  }
+
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .backface-hidden {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .rotate-y-180 {
+    transform: rotateY(180deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
