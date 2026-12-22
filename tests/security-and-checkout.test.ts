@@ -150,13 +150,13 @@ describe("4. Conformidade PCI-DSS Zero-PAN, Headers HTTP, Rate Limit e Sanitiza�
       assertNoRawCardData({
         token: "mp_tok_98af71bc23de9012",
         cvv: "123",
-      })
+      }),
     ).toThrow(PciSecurityViolationError);
 
     expect(() =>
       assertNoRawCardData({
         notes: "Meu cartão é 4111 1111 1111 1111",
-      })
+      }),
     ).toThrow(PciSecurityViolationError);
 
     expect(() =>
@@ -166,7 +166,7 @@ describe("4. Conformidade PCI-DSS Zero-PAN, Headers HTTP, Rate Limit e Sanitiza�
         last4: "1111",
         expMonth: 10,
         expYear: 2030,
-      })
+      }),
     ).not.toThrow();
   });
 
@@ -193,8 +193,12 @@ describe("4. Conformidade PCI-DSS Zero-PAN, Headers HTTP, Rate Limit e Sanitiza�
   it("aplica rate limiting sliding-window, CSP Mercado Pago/ViaCEP e redação no AuditLog", () => {
     for (let i = 0; i < 3; i++) {
       expect(
-        checkRateLimit({ key: "ip:test", limit: 3, windowMs: 60_000, nowMs: 1000 + i })
-          .allowed
+        checkRateLimit({
+          key: "ip:test",
+          limit: 3,
+          windowMs: 60_000,
+          nowMs: 1000 + i,
+        }).allowed,
       ).toBe(true);
     }
     const fourth = checkRateLimit({
@@ -209,8 +213,12 @@ describe("4. Conformidade PCI-DSS Zero-PAN, Headers HTTP, Rate Limit e Sanitiza�
     const headers = getSecurityHeaders();
     expect(headers["X-Frame-Options"]).toBe("DENY");
     expect(headers["X-Content-Type-Options"]).toBe("nosniff");
-    expect(headers["Content-Security-Policy"]).toContain("https://sdk.mercadopago.com");
-    expect(headers["Content-Security-Policy"]).toContain("https://viacep.com.br");
+    expect(headers["Content-Security-Policy"]).toContain(
+      "https://sdk.mercadopago.com",
+    );
+    expect(headers["Content-Security-Policy"]).toContain(
+      "https://viacep.com.br",
+    );
 
     const sanitized = sanitizeAuditMetadata({
       orderNumber: "CV-20261214-ABC",
@@ -230,20 +238,20 @@ describe("4. Conformidade PCI-DSS Zero-PAN, Headers HTTP, Rate Limit e Sanitiza�
 describe("5. Motor Server-Authoritative de Checkout e Assinatura HMAC-SHA256 do Webhook MP", () => {
   const sampleItems = [
     {
-      variantId: "var_clorofila_60ml",
-      productId: "prod_clorofila_viva",
-      productName: "Clorofila Viva + Spirulina Azul",
-      variantLabel: "Gotas 60ml",
-      sku: "CV-CLO-060",
-      imageUrl: "/visuals/clorofila-viva.svg",
-      unitPriceInCents: 8990,
+      variantId: "var_caju_cacau_300g",
+      productId: "prod_caju_cacau",
+      productName: "Creme de Castanha de Caju & Cacau",
+      variantLabel: "Pote 300g",
+      sku: "CV-CAJU-CACAU-300",
+      imageUrl: "/assets/cultivida/caju-cacau.png",
+      unitPriceInCents: 4_590, // R$ 45,90
       stockQuantity: 10,
-      weightGrams: 180,
-      requestedQuantity: 3, // 3 * 8990 = 26970 (R$ 269,70)
+      weightGrams: 300,
+      requestedQuantity: 4, // 4 * 4590 = 18360 (R$ 183,60)
     },
   ];
 
-  it("calcula subtotal, cupom percentual, frete grátis >= R$ 249,00 e parcelas exclusivamente no servidor", () => {
+  it("calcula subtotal, cupom percentual, frete Sudeste/CO (< R$ 199,00), Pix (-3%) e até 3x sem juros", () => {
     const breakdown = computeAuthoritativeOrderBreakdown({
       items: sampleItems,
       requestedCouponCode: "CULTIVIDA10",
@@ -252,36 +260,83 @@ describe("5. Motor Server-Authoritative de Checkout e Assinatura HMAC-SHA256 do 
         code: "CULTIVIDA10",
         discountType: "PERCENTAGE",
         discountValue: 10,
-        minSubtotalInCents: 8000,
-        maxDiscountInCents: 5000,
+        minSubtotalInCents: 8_000,
+        maxDiscountInCents: 5_000,
         isActive: true,
         expiresAt: null,
         usageLimit: null,
         usedCount: 0,
       },
-      cep: "01310100",
+      cep: "01310100", // SP — SUDESTE_CO (grátis >= R$ 199,00 | base R$ 19,90)
+      paymentChannel: "CREDIT_CARD",
     });
 
-    expect(breakdown.subtotalInCents).toBe(26_970);
-    expect(breakdown.discountInCents).toBe(2_697);
-    // Subtotal líquido = 24273 (< 24900), logo cobra frete expresso SP (1290)
-    expect(breakdown.shippingInCents).toBe(1_290);
-    expect(breakdown.totalInCents).toBe(24_273 + 1_290);
-    expect(breakdown.installmentOptions.length).toBe(6);
+    expect(breakdown.subtotalInCents).toBe(18_360);
+    expect(breakdown.couponDiscountInCents).toBe(1_836);
+    expect(breakdown.discountInCents).toBe(1_836);
+
+    // Subtotal líquido = 16524 (< 19900), logo cobra frete Sudeste/CO (1990)
+    expect(breakdown.shippingRegionTier).toBe("SUDESTE_CO");
+    expect(breakdown.shippingInCents).toBe(1_990);
+    expect(breakdown.cardOrBoletoTotalInCents).toBe(16_524 + 1_990);
+    expect(breakdown.totalInCents).toBe(16_524 + 1_990);
+
+    // Regra comercial oficial Cultivida: até 3x sem juros
+    expect(breakdown.installmentOptions.length).toBe(3);
+    expect(breakdown.installmentOptions.every((opt) => opt.interestFree)).toBe(
+      true,
+    );
   });
 
-  it("concede frete grátis acima de R$ 249,00 líquidos e bloqueia compra sem estoque", () => {
-    const freeShip = computeAuthoritativeOrderBreakdown({
+  it("aplica desconto de 3% no Pix sobre o líquido dos produtos sem descontar o frete", () => {
+    const breakdown = computeAuthoritativeOrderBreakdown({
+      items: [{ ...sampleItems[0]!, requestedQuantity: 1 }], // R$ 45,90
+      cep: "01310100", // SP — frete 1990
+      paymentChannel: "PIX",
+    });
+
+    // 4590 * 0.97 = 4452,3 -> 4452 (economia de 138 centavos)
+    expect(breakdown.subtotalInCents).toBe(4_590);
+    expect(breakdown.pixSavingsPreviewInCents).toBe(138);
+    expect(breakdown.pixDiscountInCents).toBe(138);
+    expect(breakdown.shippingInCents).toBe(1_990);
+    expect(breakdown.pixTotalInCents).toBe(4_452 + 1_990);
+    expect(breakdown.totalInCents).toBe(4_452 + 1_990);
+  });
+
+  it("concede frete grátis por região (Sul >= R$ 149, Sudeste/CO >= R$ 199, N/NE >= R$ 249) e bloqueia falta de estoque", () => {
+    // Sul (Garibaldi/RS - CEP 9): 4 * 4590 = 18360 >= 14900 -> grátis
+    const freeSul = computeAuthoritativeOrderBreakdown({
       items: sampleItems,
+      cep: "95720000",
+    });
+    expect(freeSul.shippingRegionTier).toBe("SUL");
+    expect(freeSul.shippingInCents).toBe(0);
+    expect(freeSul.totalInCents).toBe(18_360);
+
+    // Sudeste/CO (SP - CEP 0): 5 * 4590 = 22950 >= 19900 -> grátis
+    const freeSudeste = computeAuthoritativeOrderBreakdown({
+      items: [{ ...sampleItems[0]!, requestedQuantity: 5 }],
       cep: "01310100",
     });
-    expect(freeShip.shippingInCents).toBe(0);
-    expect(freeShip.totalInCents).toBe(26_970);
+    expect(freeSudeste.shippingRegionTier).toBe("SUDESTE_CO");
+    expect(freeSudeste.shippingInCents).toBe(0);
+    expect(freeSudeste.totalInCents).toBe(22_950);
 
+    // Norte/Nordeste (PE - CEP 5): 6 * 4590 = 27540 >= 24900 -> grátis
+    const freeNorth = computeAuthoritativeOrderBreakdown({
+      items: [{ ...sampleItems[0]!, requestedQuantity: 6 }],
+      cep: "50010000",
+    });
+    expect(freeNorth.shippingRegionTier).toBe("NORTE_NORDESTE");
+    expect(freeNorth.shippingInCents).toBe(0);
+    expect(freeNorth.totalInCents).toBe(27_540);
+
+    // Estoque insuficiente
     expect(() =>
       computeAuthoritativeOrderBreakdown({
         items: [{ ...sampleItems[0]!, requestedQuantity: 99 }],
-      })
+      }),
     ).toThrow(CheckoutBusinessError);
   });
 
