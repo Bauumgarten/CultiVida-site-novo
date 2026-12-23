@@ -25,7 +25,7 @@ import {
   CULTIVIDA_BRAND,
   type CatalogProductDTO,
 } from "@/lib/catalog/seed-data";
-import { formatBRL } from "@/lib/catalog/service";
+import { formatBRL } from "@/lib/catalog/format";
 import { ProductPackagingIllustration } from "@/components/home/ProductPackagingIllustration";
 
 interface NotificationItem {

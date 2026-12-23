@@ -1,7 +1,13 @@
 "use client";
 
 import React from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import { Award, Droplets, Leaf, Sparkles, Sprout } from "lucide-react";
 import type { CatalogProductDTO, FloatingElementSpec } from "@/lib/catalog/seed-data";
 import { ProductPackagingIllustration } from "./ProductPackagingIllustration";
@@ -104,6 +110,7 @@ export function LayeredProductStage({
   showSplash = true,
   specCallout = "190G PURO",
 }: LayeredProductStageProps) {
+  const prefersReducedMotion = useReducedMotion();
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
 
@@ -118,6 +125,7 @@ export function LayeredProductStage({
   const orbitOffsetY = useTransform(smoothY, [-0.5, 0.5], [16, -16]);
 
   const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (prefersReducedMotion) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const nx = (event.clientX - rect.left) / rect.width - 0.5;
     const ny = (event.clientY - rect.top) / rect.height - 0.5;
@@ -188,6 +196,7 @@ export function LayeredProductStage({
             labelTopLine={product.labelTopLine}
             labelBottomLine={product.labelBottomLine}
             botanicalTag={product.botanicalTag}
+            cutoutAssetPath={product.cutoutAssetPath}
             showSplash={showSplash}
             size={compact ? "md" : "lg"}
           />

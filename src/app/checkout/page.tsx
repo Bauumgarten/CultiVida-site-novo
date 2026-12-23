@@ -25,7 +25,7 @@ import { useAuthSession } from "@/hooks/useAuthSession";
 import { useCart } from "@/hooks/useCart";
 import { useMercadoPagoTokenizer } from "@/hooks/useMercadoPagoTokenizer";
 import { useToast } from "@/hooks/useToast";
-import { formatBRL } from "@/lib/catalog/service";
+import { formatBRL } from "@/lib/catalog/format";
 import type { AuthoritativeOrderBreakdown } from "@/lib/checkout/pricing";
 import {
   formatCep,

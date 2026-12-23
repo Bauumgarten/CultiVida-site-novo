@@ -6,7 +6,7 @@ import { ArrowRight, CheckCircle2, Cog, HeartHandshake, Leaf, ShieldCheck } from
 import { useCart } from "@/hooks/useCart";
 import { useToast } from "@/hooks/useToast";
 import type { CatalogProductDTO } from "@/lib/catalog/seed-data";
-import { formatBRL } from "@/lib/catalog/service";
+import { formatBRL } from "@/lib/catalog/format";
 import { LayeredProductStage } from "./LayeredProductStage";
 
 interface EditorialFeatureStripProps {

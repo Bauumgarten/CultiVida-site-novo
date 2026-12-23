@@ -34,7 +34,7 @@ import { CardWalletManager } from "@/components/cards/CardWalletManager";
 import { PasswordStrengthMeter } from "@/components/ui/PasswordStrengthMeter";
 import { useAuthSession } from "@/hooks/useAuthSession";
 import { useToast } from "@/hooks/useToast";
-import { formatBRL } from "@/lib/catalog/service";
+import { formatBRL } from "@/lib/catalog/format";
 import { formatCep, formatPhoneBR, stripNonDigits } from "@/lib/validators/cpf-cnpj";
 
 type AccountTab =

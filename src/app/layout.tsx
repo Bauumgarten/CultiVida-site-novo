@@ -26,15 +26,16 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "CultiVida (@cultividabr) | Cremes Artesanais em Moinho de Pedra — Vegano & Zero Açúcar",
+  title:
+    "Cultivida Produtos Naturais (@cultividabr) | Cremes de Castanhas Sem Glúten e Sem Lactose — Garibaldi/RS",
   description:
-    "Cultivando o que há de melhor em você. Cremes artesanais de Coco & Caju, Caju & Uva, Caju & Cacau e Amendoim moídos em pedra — sem lactose, sem açúcar, sem glúten e 100% vegano.",
+    "Cultivar o natural é o nosso propósito. Cremes de Castanha de Caju, Coco, Cacau, Casca da Uva e Amendoim sem glúten, sem lactose e livres de conservantes — Garibaldi/RS.",
   metadataBase: new URL("https://cultividabr.com.br"),
   openGraph: {
-    title: "CultiVida | Cultivando o que há de melhor em você",
+    title: "Cultivida Produtos Naturais | Cultivar o natural é o nosso propósito",
     description:
-      "Cremes de castanhas artesanais em moinho de pedra (190g e 45g) com compra segura via Mercado Pago.",
-    siteName: "CultiVida",
+      "Cremes de castanhas artesanais produzidos em Garibaldi/RS com frete grátis regional, 3% OFF no Pix e até 3x sem juros.",
+    siteName: "Cultivida Produtos Naturais",
     locale: "pt_BR",
     type: "website",
   },

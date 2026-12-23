@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
 import { calculatePixPriceCents } from "@/lib/catalog/seed-data";
-import { formatBRL } from "@/lib/catalog/service";
+import { formatBRL } from "@/lib/catalog/format";
 import { ProductPackagingIllustration } from "@/components/home/ProductPackagingIllustration";
 
 export function CartDrawer() {

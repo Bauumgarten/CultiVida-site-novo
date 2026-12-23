@@ -15,7 +15,7 @@ import {
 import { useCart } from "@/hooks/useCart";
 import { useToast } from "@/hooks/useToast";
 import type { CatalogProductDTO } from "@/lib/catalog/seed-data";
-import { formatBRL } from "@/lib/catalog/service";
+import { formatBRL } from "@/lib/catalog/format";
 import { ProductPackagingIllustration } from "./ProductPackagingIllustration";
 
 interface FavoritesAndHouseTrioSectionProps {
@@ -104,8 +104,11 @@ export function FavoritesAndHouseTrioSection({
                         </span>
                       </div>
                       <span
-                        className="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-white"
-                        style={{ backgroundColor: prod.primaryHex }}
+                        className="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase"
+                        style={{
+                          backgroundColor: prod.primaryHex,
+                          color: prod.isLightSurface ? prod.textOnSurfaceHex : "#FFFFFF",
+                        }}
                       >
                         {defVar.label}
                       </span>
@@ -118,6 +121,7 @@ export function FavoritesAndHouseTrioSection({
                         productName={prod.name}
                         labelTopLine={prod.labelTopLine}
                         labelBottomLine={prod.labelBottomLine}
+                        cutoutAssetPath={prod.cutoutAssetPath}
                         size="md"
                       />
                     </div>
@@ -131,9 +135,14 @@ export function FavoritesAndHouseTrioSection({
                   </div>
 
                   <div className="relative z-10 mt-5 flex items-center justify-between border-t border-white/10 pt-4">
-                    <span className="font-display text-xl font-extrabold tabular-nums text-white">
-                      {formatBRL(defVar.priceInCents)}
-                    </span>
+                    <div>
+                      <span className="block font-display text-xl font-extrabold tabular-nums text-white">
+                        {formatBRL(defVar.priceInCents)}
+                      </span>
+                      <span className="block text-[11px] font-bold tabular-nums text-emerald-300">
+                        Pix {formatBRL(defVar.pixPriceInCents)} (-3%)
+                      </span>
+                    </div>
                     <button
                       type="button"
                       onClick={() => {
@@ -221,6 +230,7 @@ export function FavoritesAndHouseTrioSection({
                   productName={prod.name}
                   labelTopLine={prod.labelTopLine}
                   labelBottomLine={prod.labelBottomLine}
+                  cutoutAssetPath={prod.cutoutAssetPath}
                   showSplash={index === 1}
                   size="md"
                 />

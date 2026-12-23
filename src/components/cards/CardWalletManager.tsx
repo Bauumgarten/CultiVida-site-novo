@@ -228,8 +228,20 @@ export function CardWalletManager() {
             Carteira de Cartões
           </h2>
           <p className="mt-1 text-xs text-cultivida-forest/70">
-            O número completo do cartão e o CVV nunca tocam os servidores da CultiVida: apenas o token criptográfico seguro é armazenado.
+            O número completo do cartão e o CVV nunca tocam os servidores da Cultivida: apenas o token criptográfico seguro é armazenado. Até 3x sem juros.
           </p>
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+            {["Visa", "Mastercard", "Elo", "Amex", "Diners", "Hipercard", "Aura", "Discover"].map(
+              (b) => (
+                <span
+                  key={b}
+                  className="rounded-md border border-cultivida-forest/15 bg-cultivida-linen px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-cultivida-forest/80"
+                >
+                  {b}
+                </span>
+              ),
+            )}
+          </div>
         </div>
 
         <button

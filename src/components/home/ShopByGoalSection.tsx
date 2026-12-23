@@ -184,6 +184,7 @@ export function ShopByGoalSection({
                         productName={prod.name}
                         labelTopLine={prod.labelTopLine}
                         labelBottomLine={prod.labelBottomLine}
+                        cutoutAssetPath={prod.cutoutAssetPath}
                         size="sm"
                       />
                     </div>

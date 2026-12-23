@@ -16,7 +16,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { useAuthSession } from "@/hooks/useAuthSession";
 import { useToast } from "@/hooks/useToast";
-import { formatBRL } from "@/lib/catalog/service";
+import { formatBRL } from "@/lib/catalog/format";
 import { formatCep } from "@/lib/validators/cpf-cnpj";
 
 interface OperationalOrder {

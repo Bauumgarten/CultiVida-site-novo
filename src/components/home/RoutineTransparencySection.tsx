@@ -6,7 +6,7 @@ import { ArrowRight, FlaskConical, ScanLine } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
 import { useToast } from "@/hooks/useToast";
 import type { CatalogProductDTO } from "@/lib/catalog/seed-data";
-import { formatBRL } from "@/lib/catalog/service";
+import { formatBRL } from "@/lib/catalog/format";
 import { LayeredProductStage } from "./LayeredProductStage";
 
 interface RoutineTransparencySectionProps {
@@ -56,14 +56,17 @@ export function RoutineTransparencySection({
           </div>
 
           <div className="flex flex-wrap gap-2">
-            {spotlightProducts.slice(0, 4).map((prod, idx) => (
+            {spotlightProducts.slice(0, 5).map((prod, idx) => (
               <button
                 key={prod.id}
                 type="button"
                 onClick={() => setSelectedIdx(idx)}
                 style={
                   idx === selectedIdx
-                    ? { backgroundColor: prod.primaryHex, color: "#FFFFFF" }
+                    ? {
+                        backgroundColor: prod.primaryHex,
+                        color: prod.isLightSurface ? prod.textOnSurfaceHex : "#FFFFFF",
+                      }
                     : undefined
                 }
                 className={`rounded-full px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider transition ${
@@ -103,12 +106,15 @@ export function RoutineTransparencySection({
                 addItem(current, defaultVar, 1, true);
                 notify({
                   title: `${current.name} adicionado`,
-                  description: `${defaultVar.label} • ${formatBRL(defaultVar.priceInCents)}`,
+                  description: `${defaultVar.label} • ${formatBRL(defaultVar.priceInCents)} (Pix ${formatBRL(defaultVar.pixPriceInCents)})`,
                   tone: "success",
                 });
               }}
-              style={{ backgroundColor: current.primaryHex }}
-              className="group mt-8 inline-flex items-center gap-3 rounded-full py-2 pl-6 pr-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-floating transition hover:scale-[1.03] sm:text-sm"
+              style={{
+                backgroundColor: current.primaryHex,
+                color: current.isLightSurface ? current.textOnSurfaceHex : "#FFFFFF",
+              }}
+              className="group mt-8 inline-flex items-center gap-3 rounded-full py-2 pl-6 pr-2 text-xs font-extrabold uppercase tracking-wider shadow-floating transition hover:scale-[1.03] sm:text-sm"
             >
               <span>Ver & Levar</span>
               <span className="tabular-nums">{formatBRL(defaultVar.priceInCents)}</span>
